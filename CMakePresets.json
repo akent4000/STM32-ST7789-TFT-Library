@@ -36,11 +36,28 @@
             }
         },
         {
+            "name": "spi15",
+            "hidden": true,
+            "cacheVariables": {
+                "TFT_CLOCK_60MHZ": true,
+                "TFT_SPI_DIVISOR": "4",
+                "TFT_SPI_DMA": true
+            }
+        },
+        {
+            "name": "Benchmark15",
+            "inherits": ["Benchmark", "spi15"]
+        },
+        {
             "name": "Monitor",
             "inherits": "Release",
             "cacheVariables": {
                 "TFT_APP": "monitor"
             }
+        },
+        {
+            "name": "Monitor15",
+            "inherits": ["Monitor", "spi15"]
         }
     ],
     "buildPresets": [
@@ -61,8 +78,16 @@
             "configurePreset": "Benchmark"
         },
         {
+            "name": "Benchmark15",
+            "configurePreset": "Benchmark15"
+        },
+        {
             "name": "Monitor",
             "configurePreset": "Monitor"
+        },
+        {
+            "name": "Monitor15",
+            "configurePreset": "Monitor15"
         }
     ]
 }

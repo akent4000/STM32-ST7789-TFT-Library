@@ -20,6 +20,8 @@ set(TFT_APP "bringup" CACHE STRING "Firmware mode")
 set_property(CACHE TFT_APP PROPERTY STRINGS bringup demo benchmark monitor)
 set(TFT_SPI_DIVISOR "8" CACHE STRING "SPI1 clock divisor (2 through 256, power of two)")
 set_property(CACHE TFT_SPI_DIVISOR PROPERTY STRINGS 2 4 8 16 32 64 128 256)
+option(TFT_CLOCK_60MHZ "Use the 8 MHz HSE crystal and PLL for a 60 MHz system clock" OFF)
+option(TFT_SPI_DMA "Use SPI1 TX DMA for bulk pixel transfers" OFF)
 option(TFT_INVERT_COLORS "Enable ST7789 display inversion" ON)
 option(TFT_COLOR_ORDER_BGR "Select BGR panel order in MADCTL" OFF)
 
@@ -52,8 +54,13 @@ endif()
 if(NOT TFT_SPI_DIVISOR MATCHES "^(2|4|8|16|32|64|128|256)$")
     message(FATAL_ERROR "Invalid SPI1 clock divisor: ${TFT_SPI_DIVISOR}")
 endif()
+if(TFT_CLOCK_60MHZ AND TFT_SPI_DIVISOR STREQUAL "2")
+    message(FATAL_ERROR "SPI1 at 30 MHz exceeds the STM32F103 rating")
+endif()
 target_compile_definitions(${firmware} PRIVATE
     BOARD_SPI_DIVISOR=${TFT_SPI_DIVISOR}
+    BOARD_CLOCK_60MHZ=$<BOOL:${TFT_CLOCK_60MHZ}>
+    BOARD_SPI_DMA=$<BOOL:${TFT_SPI_DMA}>
     ST7789_INVERT_COLORS=$<BOOL:${TFT_INVERT_COLORS}>
     ST7789_COLOR_ORDER_BGR=$<BOOL:${TFT_COLOR_ORDER_BGR}>
 )
