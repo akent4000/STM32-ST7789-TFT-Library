@@ -1,0 +1,68 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "default",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+        {
+            "name": "Debug",
+            "inherits": "default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "Release",
+            "inherits": "default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "Demo",
+            "inherits": "Release",
+            "cacheVariables": {
+                "TFT_APP": "demo"
+            }
+        },
+        {
+            "name": "Benchmark",
+            "inherits": "Release",
+            "cacheVariables": {
+                "TFT_APP": "benchmark"
+            }
+        },
+        {
+            "name": "Monitor",
+            "inherits": "Release",
+            "cacheVariables": {
+                "TFT_APP": "monitor"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "Debug",
+            "configurePreset": "Debug"
+        },
+        {
+            "name": "Release",
+            "configurePreset": "Release"
+        },
+        {
+            "name": "Demo",
+            "configurePreset": "Demo"
+        },
+        {
+            "name": "Benchmark",
+            "configurePreset": "Benchmark"
+        },
+        {
+            "name": "Monitor",
+            "configurePreset": "Monitor"
+        }
+    ]
+}

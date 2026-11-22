@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 620" width="1050" height="620" role="img" aria-labelledby="title">
+  <title id="title">Принципиальная схема межмодульных соединений</title>
+  <defs>
+    <g id="ground" fill="none" stroke="#202d36" stroke-width="1.8">
+      <path d="M0 0V8M-11 8H11M-7 12H7M-3 16H3"/>
+    </g>
+    <g id="pin">
+      <circle r="3.4" fill="white" stroke="#243947" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <rect width="1050" height="620" fill="white"/>
+  <g font-family="Arial, sans-serif" fill="#172c3e">
+    <text x="525" y="42" text-anchor="middle" font-size="25" font-weight="700">Принципиальная схема межмодульных соединений</text>
+    <g stroke="#285476" stroke-width="2">
+      <rect x="32" y="91" width="214" height="183" rx="4" fill="#eef4f7"/>
+      <rect x="372" y="91" width="238" height="431" rx="4" fill="#eef4f7"/>
+      <rect x="802" y="91" width="216" height="431" rx="4" fill="#f2f7f3"/>
+    </g>
+    <g text-anchor="middle" font-weight="700" font-size="17">
+      <text x="139" y="122">Разъём SWD</text>
+      <text x="491" y="122">Blue Pill</text>
+      <text x="910" y="122">TFT 020-06IPS</text>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="491" y="145">STM32F103C8T6</text>
+      <text x="910" y="145">ST7789 · SPI с отдельной D/C</text>
+    </g>
+    <g font-size="15">
+      <g text-anchor="end">
+        <text x="234" y="164">CLK</text>
+        <text x="234" y="200">IO</text>
+        <text x="234" y="236">GND</text>
+        <text x="234" y="262">3.3V / VTref*</text>
+        <text x="598" y="215">PA5 · SPI1_SCK</text>
+        <text x="598" y="249">PA7 · SPI1_MOSI</text>
+        <text x="598" y="283">PB1</text>
+        <text x="598" y="317">PB0</text>
+        <text x="598" y="352">PA4</text>
+        <text x="598" y="408">3.3V</text>
+        <text x="598" y="478">GND</text>
+      </g>
+      <text x="386" y="164">PA14 · SWCLK</text>
+      <text x="386" y="200">PA13 · SWDIO</text>
+      <text x="815" y="215">SCL</text>
+      <text x="815" y="249">SDA</text>
+      <text x="815" y="283">RES</text>
+      <text x="815" y="317">DC</text>
+      <text x="815" y="352">CS</text>
+      <text x="815" y="408">VDD</text>
+      <text x="815" y="448">BL</text>
+      <text x="815" y="478">GND</text>
+      <text x="865" y="448" font-size="13">припаяно к 3.3V</text>
+      <text x="43" y="324" font-size="13">RST и SWO свободны</text>
+      <text x="386" y="501" font-size="13">BOOT0 = 0</text>
+    </g>
+    <g fill="none" stroke="#285476" stroke-width="2">
+      <path d="M246 159H372M246 195H372"/>
+      <path d="M610 210H802M610 244H802M610 278H802M610 312H802M610 347H802"/>
+    </g>
+    <g fill="none" stroke="#202d36" stroke-width="1.8">
+      <path d="M246 231H280"/>
+      <path d="M610 473H802M701 473V502"/>
+    </g>
+    <g fill="none" stroke="#9b372f" stroke-width="2">
+      <path d="M610 403H802M701 403V443H802M701 403V379"/>
+      <path d="M246 257H315V294" stroke-dasharray="5 4"/>
+    </g>
+    <g fill="#9b372f">
+      <circle cx="701" cy="403" r="3.5"/>
+      <circle cx="315" cy="295" r="3.5" fill="white" stroke="#9b372f" stroke-width="1.8"/>
+      <text x="701" y="374" text-anchor="middle" font-size="14" font-weight="700">+3V3</text>
+    </g>
+    <circle cx="701" cy="473" r="3.4" fill="#202d36"/>
+    <use href="#ground" x="280" y="231"/>
+    <use href="#ground" x="701" y="502"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="280" y="219">GND</text>
+      <text x="701" y="537">GND</text>
+    </g>
+    <g>
+      <use href="#pin" x="246" y="159"/><use href="#pin" x="372" y="159"/>
+      <use href="#pin" x="246" y="195"/><use href="#pin" x="372" y="195"/>
+      <use href="#pin" x="246" y="231"/><use href="#pin" x="246" y="257"/>
+      <use href="#pin" x="610" y="210"/><use href="#pin" x="802" y="210"/>
+      <use href="#pin" x="610" y="244"/><use href="#pin" x="802" y="244"/>
+      <use href="#pin" x="610" y="278"/><use href="#pin" x="802" y="278"/>
+      <use href="#pin" x="610" y="312"/><use href="#pin" x="802" y="312"/>
+      <use href="#pin" x="610" y="347"/><use href="#pin" x="802" y="347"/>
+      <use href="#pin" x="610" y="403"/><use href="#pin" x="802" y="403"/>
+      <use href="#pin" x="802" y="443"/>
+      <use href="#pin" x="610" y="473"/><use href="#pin" x="802" y="473"/>
+    </g>
+    <g font-size="14">
+      <text x="32" y="570">* Перед соединением с +3V3 подтвердить назначение контакта и допустимый ток источника.</text>
+      <text x="32" y="595">При входе VTref питание платы и дисплея подаётся от отдельного проверенного источника.</text>
+    </g>
+  </g>
+</svg>

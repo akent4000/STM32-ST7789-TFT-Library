@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" role="img" aria-labelledby="title">
+  <title id="title">Функциональная схема модуля отображения</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 4L0 8z" fill="#285476"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="430" fill="white"/>
+  <g font-family="Arial, sans-serif" fill="#172c3e" text-anchor="middle">
+    <text x="500" y="40" font-size="25" font-weight="700">Функциональная схема модуля отображения</text>
+    <g stroke="#285476" stroke-width="2">
+      <rect x="25" y="154" width="172" height="116" rx="8" fill="#eef4f7"/>
+      <rect x="252" y="82" width="360" height="260" rx="8" fill="#f5f8fa"/>
+      <rect x="285" y="134" width="294" height="44" rx="5" fill="white"/>
+      <rect x="285" y="199" width="294" height="44" rx="5" fill="white"/>
+      <rect x="285" y="264" width="294" height="47" rx="5" fill="white"/>
+      <rect x="725" y="82" width="250" height="260" rx="8" fill="#f2f7f3"/>
+      <rect x="750" y="135" width="200" height="48" rx="5" fill="white"/>
+      <rect x="750" y="202" width="200" height="44" rx="5" fill="white"/>
+      <rect x="750" y="266" width="200" height="46" rx="5" fill="white"/>
+    </g>
+    <g font-size="17" font-weight="700">
+      <text x="111" y="195">Программатор</text>
+      <text x="432" y="112">Blue Pill · STM32F103C8T6</text>
+      <text x="850" y="112">Модуль TFT · 240×320</text>
+    </g>
+    <g font-size="15">
+      <text x="111" y="222">Запись и отладка</text>
+      <text x="432" y="162">Демо и измерения</text>
+      <text x="432" y="227">Графика, текст и драйвер ST7789</text>
+      <text x="432" y="293">SPI1, GPIO и SysTick</text>
+      <text x="850" y="164">Контроллер ST7789</text>
+      <text x="850" y="229">Память изображения</text>
+      <text x="850" y="294">Цветная IPS-матрица</text>
+      <text x="224" y="196" font-size="13">SWD</text>
+      <text x="683" y="195" font-size="13">SPI1, D/C,</text>
+      <text x="683" y="212" font-size="13">CS, RESET</text>
+      <text x="500" y="388">Общая земля · питание платы, TFT и подсветки от цепи 3,3 В</text>
+    </g>
+    <g fill="none" stroke="#285476" stroke-width="1.8" marker-end="url(#arrow)">
+      <path d="M432 178V198"/>
+      <path d="M432 243V263"/>
+      <path d="M580 287H642V160H749"/>
+      <path d="M850 183V201"/>
+      <path d="M850 246V265"/>
+      <path d="M198 211H250" marker-start="url(#arrow)"/>
+    </g>
+  </g>
+</svg>
