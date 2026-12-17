@@ -1,11 +1,17 @@
 #include "spi1.h"
 
 #include "board_config.h"
+#include "clock.h"
 #include "gpio.h"
 #include "timebase.h"
 
 static uint32_t spi_config;
+#ifndef TFT_SPI_DMA
+#define TFT_SPI_DMA 1
+#endif
+#if TFT_SPI_DMA
 static uint32_t spi_hz;
+#endif
 
 void SPI1_Abort(void)
 {
@@ -15,45 +21,27 @@ void SPI1_Abort(void)
     SPI1_CR1 = spi_config | SPI_CR1_SPE;
 }
 
-bool SPI1_Init(uint32_t peripheral_hz, uint16_t divisor, uint8_t mode)
+bool SPI1_Init(void)
 {
-    if (divisor < 2u || divisor > 256u || (divisor & (divisor - 1u)) != 0u ||
-        mode > 3u || peripheral_hz < divisor) {
-        return false;
-    }
-
-    uint32_t br = 0u;
-    for (uint16_t remaining = divisor; remaining > 2u; remaining >>= 1u) {
-        ++br;
-    }
-
     RCC_APB2ENR |= RCC_SPI1EN;
     (void)RCC_APB2ENR;
 
     /* Single-line transmit uses MOSI and leaves PA6 free. No RX data or OVR. */
     spi_config = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI |
-                 SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE | (br << SPI_CR1_BR_SHIFT);
-    spi_config |= mode & 1u ? SPI_CR1_CPHA : 0u;
-    spi_config |= mode & 2u ? SPI_CR1_CPOL : 0u;
-    spi_hz = peripheral_hz / divisor;
+                 SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE | (1u << SPI_CR1_BR_SHIFT);
+    /* Mode 0, BR=001 divides PCLK2 by four. */
     SPI1_Abort();
 
-#if BOARD_SPI_DMA
+#if TFT_SPI_DMA
+    spi_hz = Clock_Pclk2Hz() / 4u;
     RCC_AHBENR |= RCC_DMA1EN;
     (void)RCC_AHBENR;
 #endif
 
     /* PA5/PA7 are the SPI1 reset mapping. AFIO and SWD remain untouched. */
-    const GpioOutputMode speed = spi_hz > 10000000u ?
-        GPIO_ALTERNATE_OUTPUT_50MHZ : GPIO_ALTERNATE_OUTPUT_10MHZ;
-    Gpio_SetOutput(TFT_SCK_PORT, TFT_SCK_PIN, speed);
-    Gpio_SetOutput(TFT_MOSI_PORT, TFT_MOSI_PIN, speed);
+    Gpio_SetOutput(TFT_SCK_PORT, TFT_SCK_PIN, GPIO_ALTERNATE_OUTPUT_50MHZ);
+    Gpio_SetOutput(TFT_MOSI_PORT, TFT_MOSI_PIN, GPIO_ALTERNATE_OUTPUT_50MHZ);
     return true;
-}
-
-uint32_t SPI1_GetHz(void)
-{
-    return spi_hz;
 }
 
 static bool wait_for_status(uint32_t mask, uint32_t expected)
@@ -99,7 +87,7 @@ static inline bool write_color(uint16_t color)
     return SPI1_WriteByte((uint8_t)(color >> 8)) && SPI1_WriteByte((uint8_t)color);
 }
 
-#if BOARD_SPI_DMA
+#if TFT_SPI_DMA
 /* Keep the byte path for individual pixels and other small primitives. */
 #define SPI_DMA_MIN_PIXELS 32u
 
@@ -165,11 +153,12 @@ static bool write_pixels_dma(const uint16_t *pixels, uint32_t count, bool increm
     SPI1_CR1 = spi_config | SPI_CR1_SPE;
     return true;
 }
+
 #endif
 
 bool SPI1_WriteColorRepeat(uint16_t color, uint32_t count)
 {
-#if BOARD_SPI_DMA
+#if TFT_SPI_DMA
     if (count >= SPI_DMA_MIN_PIXELS) {
         return write_pixels_dma(&color, count, false);
     }
@@ -184,7 +173,7 @@ bool SPI1_WriteColorRepeat(uint16_t color, uint32_t count)
 
 bool SPI1_WritePixels(const uint16_t *pixels, uint32_t count)
 {
-#if BOARD_SPI_DMA
+#if TFT_SPI_DMA
     if (count >= SPI_DMA_MIN_PIXELS) {
         return write_pixels_dma(pixels, count, true);
     }

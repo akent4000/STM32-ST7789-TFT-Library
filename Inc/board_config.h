@@ -3,11 +3,6 @@
 
 #include "stm32f103_regs.h"
 
-#define BOARD_HSI_HZ    8000000u
-#define BOARD_SPI_MODE  0u
-#ifndef BOARD_SPI_DIVISOR
-#define BOARD_SPI_DIVISOR 8u
-#endif
 #define BOARD_SPI_TIMEOUT_MS 5u
 
 #define TFT_CS_PORT     GPIOA_BASE

@@ -13,10 +13,6 @@ namespace St7789Monitor
     internal static class Metrics
     {
         internal static readonly string[] DisplayNames = { "CPU", "RAM", "Disk", "Net RX", "Net TX", "Time" };
-        internal static readonly string[] SettingsNames = {
-            "Загрузка процессора", "Использование памяти", "Заполнение системного диска",
-            "Сеть · приём", "Сеть · отправка", "Время на ПК"
-        };
     }
 
     internal sealed class Reading
@@ -173,7 +169,6 @@ namespace St7789Monitor
 
     internal static class WireFormat
     {
-        internal const int Baud = 38400;
         internal const int ValueWidth = 10;
         internal const char Ack = '\x06';
 
@@ -187,11 +182,11 @@ namespace St7789Monitor
             return Color.FromArgb((rgb565 >> 11) * 255 / 31, ((rgb565 >> 5) & 63) * 255 / 63, (rgb565 & 31) * 255 / 31);
         }
 
-        internal static string Encode(Color accent, IEnumerable<int> order, Reading[] readings)
+        internal static string Encode(Color accent, Reading[] readings)
         {
             var payload = new StringBuilder("1");
             payload.Append(Rgb565(accent).ToString("X4", CultureInfo.InvariantCulture));
-            foreach (int metric in order) {
+            for (int metric = 0; metric < Metrics.DisplayNames.Length; ++metric) {
                 Reading reading = readings[metric];
                 payload.Append((char)('0' + metric));
                 payload.Append(reading.Percent.HasValue

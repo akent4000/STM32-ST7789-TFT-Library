@@ -22,5 +22,5 @@ bool Board_Init(void)
     Gpio_SetOutput(TFT_CS_PORT, TFT_CS_PIN, GPIO_OUTPUT_2MHZ);
     Gpio_SetOutput(TFT_DC_PORT, TFT_DC_PIN, GPIO_OUTPUT_2MHZ);
     Gpio_SetOutput(TFT_RESET_PORT, TFT_RESET_PIN, GPIO_OUTPUT_2MHZ);
-    return Timebase_Init(Clock_CoreHz()) && SPI1_Init(Clock_Pclk2Hz(), BOARD_SPI_DIVISOR, BOARD_SPI_MODE);
+    return Timebase_Init(Clock_CoreHz()) && SPI1_Init();
 }

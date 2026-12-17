@@ -11,10 +11,8 @@
 #define TFT_BLUE    0x001fu
 #define TFT_YELLOW  0xffe0u
 #define TFT_CYAN    0x07ffu
-#define TFT_MAGENTA 0xf81fu
 
 /* Clipped or empty operations succeed. A false result indicates a write failure. */
-uint16_t TFT_RGB565(uint8_t r, uint8_t g, uint8_t b);
 bool TFT_DrawPixel(int16_t x, int16_t y, uint16_t color);
 bool TFT_DrawHLine(int16_t x, int16_t y, int16_t w, uint16_t color);
 bool TFT_DrawVLine(int16_t x, int16_t y, int16_t h, uint16_t color);

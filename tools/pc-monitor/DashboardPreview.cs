@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace St7789Monitor
@@ -8,22 +9,16 @@ namespace St7789Monitor
     {
         private const int ScreenWidth = 240;
         private const int ScreenHeight = 320;
-        // Match the RGB565 palette and panel coordinates in Src/pc_monitor.c.
-        private const int ContentX = 16;
-        private const int ContentWidth = 208;
-        private const int RowY = 48;
-        private const int RowHeight = 44;
-        private const int RowRuleOffset = 40;
-        private const int BarOffset = 28;
-        private const int BarHeight = 4;
         private static readonly Color Background = WireFormat.DisplayColor(0x1082);
-        private static readonly Color TextColor = WireFormat.DisplayColor(0xef7d);
-        private static readonly Color Muted = WireFormat.DisplayColor(0xa575);
-        private static readonly Color Rule = WireFormat.DisplayColor(0x31a7);
-        private static readonly Color Track = WireFormat.DisplayColor(0x4249);
+        private static readonly Color TextColor = WireFormat.DisplayColor(0xf7df);
+        private static readonly Color Muted = WireFormat.DisplayColor(0xadba);
+        private static readonly Color Rule = WireFormat.DisplayColor(0x2946);
+        private static readonly Color Track = WireFormat.DisplayColor(0x4229);
+        private const int Samples = 25;
+        private readonly List<int>[] traces = { new List<int>(), new List<int>() };
+        private const int Series = 2;
         private static readonly byte[] Glyphs = LoadFont();
         private Color accent;
-        private int[] order = new int[0];
         private Reading[] readings;
 
         internal DashboardPreview()
@@ -35,12 +30,81 @@ namespace St7789Monitor
             Margin = new Padding(0);
         }
 
-        internal void UpdateFrame(Color color, int[] displayed, Reading[] values)
+        internal void UpdateFrame(Color color, Reading[] values)
         {
+            if (color != accent) {
+                foreach (var trace in traces) trace.Clear();
+                readings = null;
+            }
             accent = color;
-            order = displayed;
+            if (values != readings) {
+                for (int i = 0; i < Series; ++i) {
+                    var value = values[i].Percent;
+                    var trace = traces[i];
+                    if (!value.HasValue) trace.Clear();
+                    else {
+                        if (trace.Count == Samples) trace.RemoveAt(0);
+                        trace.Add(value.Value);
+                    }
+                }
+            }
             readings = values;
             Invalidate();
+        }
+
+        private static int Level(int percent)
+        {
+            return 160 - (percent * 76 + 50) / 100;
+        }
+
+        private void DrawChart(Graphics g, Brush text, Brush muted, Brush grid, Brush first, Brush second)
+        {
+            DrawText(g, muted, "100", 8, 81, 1);
+            DrawText(g, muted, "50", 14, 119, 1);
+            DrawText(g, muted, "0", 20, 157, 1);
+            for (int y = 84; y <= 160; y += 38) g.FillRectangle(grid, 32, y, 193, 1);
+            for (int x = 32; x <= 224; x += 48)
+                for (int y = 84; y <= 160; y += 4) g.FillRectangle(grid, x, y, 1, 1);
+
+            for (int i = 0; i < Series; ++i) {
+                int x = 12 + 112 * i;
+                Brush color = i == 0 ? first : second;
+                g.FillEllipse(color, x, 51, 7, 7);
+                DrawText(g, text, Metrics.DisplayNames[i], x + 12, 51, 1);
+                DrawText(g, text, readings[i].Value.PadLeft(4), x + 36, 44, 3);
+
+                var trace = traces[i];
+                if (trace.Count == 0) continue;
+                x = 32 + 8 * (Samples - trace.Count);
+                int last = Level(trace[0]);
+                for (int j = 1; j < trace.Count; ++j) {
+                    int a = last, b = Level(trace[j]);
+                    for (int step = 1; step <= 8; ++step) {
+                        int y = (a * (8 - step) + b * step + 4) / 8;
+                        g.FillRectangle(color, x++, Math.Min(y, last), 1, Math.Abs(y - last) + 2);
+                        last = y;
+                    }
+                }
+                g.FillEllipse(color, x, last - 2, 5, 5);
+            }
+        }
+
+        private static void DrawIcon(Graphics g, Pen pen, int id, int y)
+        {
+            if (id == 5) {
+                g.DrawEllipse(pen, 12, y - 7, 14, 14);
+                g.DrawLine(pen, 19, y - 4, 19, y);
+                g.DrawLine(pen, 19, y, 22, y + 2);
+            } else if (id == 3 || id == 4) {
+                int tip = y + (id == 3 ? 6 : -6);
+                g.DrawLine(pen, 19, y - 6, 19, y + 6);
+                g.DrawLine(pen, 13, y, 19, tip);
+                g.DrawLine(pen, 19, tip, 25, y);
+            } else {
+                g.DrawRectangle(pen, 12, y - 5, 14, 10);
+                g.DrawLine(pen, 15, y + 2, 19, y + 2);
+                g.DrawLine(pen, 23, y + 2, 24, y + 2);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs args)
@@ -48,44 +112,45 @@ namespace St7789Monitor
             base.OnPaint(args);
             float scale = Math.Min((Width - 32f) / ScreenWidth, (Height - 32f) / ScreenHeight);
             if (scale <= 0f) return;
-            Graphics graphics = args.Graphics;
-            graphics.TranslateTransform((Width - ScreenWidth * scale) / 2f, (Height - ScreenHeight * scale) / 2f);
-            graphics.ScaleTransform(scale, scale);
+            Graphics g = args.Graphics;
+            g.TranslateTransform((Width - ScreenWidth * scale) / 2f, (Height - ScreenHeight * scale) / 2f);
+            g.ScaleTransform(scale, scale);
 
-            using (var frameBrush = new SolidBrush(Color.FromArgb(36, 38, 37)))
-            using (var backgroundBrush = new SolidBrush(Background))
-            using (var textBrush = new SolidBrush(TextColor))
-            using (var mutedBrush = new SolidBrush(Muted))
-            using (var ruleBrush = new SolidBrush(Rule))
-            using (var trackBrush = new SolidBrush(Track))
-            using (var accentBrush = new SolidBrush(accent)) {
-                graphics.FillRectangle(frameBrush, -6, -6, ScreenWidth + 12, ScreenHeight + 12);
-                graphics.FillRectangle(backgroundBrush, 0, 0, ScreenWidth, ScreenHeight);
-                DrawText(graphics, textBrush, "PC Monitor", ContentX, 14, 2);
-                graphics.FillRectangle(accentBrush, 172, 20, 4, 4);
-                DrawText(graphics, textBrush, "Live", 182, 19, 1);
-                graphics.FillRectangle(ruleBrush, ContentX, 40, ContentWidth, 1);
+            using (var frame = new SolidBrush(Color.FromArgb(36, 38, 37)))
+            using (var bg = new SolidBrush(Background))
+            using (var text = new SolidBrush(TextColor))
+            using (var muted = new SolidBrush(Muted))
+            using (var rule = new SolidBrush(Rule))
+            using (var track = new SolidBrush(Track))
+            using (var pen = new Pen(Muted))
+            using (var first = new SolidBrush(accent))
+            using (var second = new SolidBrush(WireFormat.DisplayColor(accent.R >= 192 ? 0x5e9f : 0xfd68))) {
+                g.FillRectangle(frame, -6, -6, ScreenWidth + 12, ScreenHeight + 12);
+                g.FillRectangle(bg, 0, 0, ScreenWidth, ScreenHeight);
+                g.FillRectangle(first, 12, 16, 3, 8);
+                g.FillRectangle(first, 18, 9, 3, 15);
+                g.FillRectangle(first, 24, 12, 3, 12);
+                DrawText(g, text, "PC Monitor", 36, 10, 2);
+                g.FillEllipse(first, 175, 14, 7, 7);
+                DrawText(g, text, "Live", 187, 14, 1);
+                g.FillRectangle(rule, 12, 33, 216, 1);
+                DrawChart(g, text, muted, rule, first, second);
 
-                if (order.Length == 0) DrawText(graphics, mutedBrush, "No metrics selected", ContentX, RowY + 16, 1);
-                for (int slot = 0; slot < order.Length; ++slot) {
-                    int id = order[slot];
+                for (int id = Series; id < readings.Length; ++id) {
                     Reading reading = readings[id];
-                    int y = RowY + slot * RowHeight;
-                    int valueY = y + (reading.Percent.HasValue ? 8 : 12);
-                    graphics.FillRectangle(ruleBrush, ContentX, y + RowRuleOffset, ContentWidth, 1);
-                    DrawText(graphics, mutedBrush, Metrics.DisplayNames[id], ContentX, valueY + 4, 1);
-                    DrawText(graphics, textBrush, reading.Value, ContentX + ContentWidth - reading.Value.Length * 12, valueY, 2);
-                    if (reading.Percent.HasValue) {
-                        int barY = y + BarOffset;
-                        graphics.FillRectangle(trackBrush, ContentX, barY, ContentWidth, BarHeight);
-                        for (int tick = ContentWidth / 4; tick < ContentWidth; tick += ContentWidth / 4) {
-                            graphics.FillRectangle(trackBrush, ContentX + tick, barY + BarHeight, 1, BarHeight);
-                        }
-                        graphics.FillRectangle(accentBrush, ContentX, barY, ContentWidth * reading.Percent.Value / 100, BarHeight);
+                    int y = 192 + (id - Series) * 36;
+                    g.FillRectangle(rule, 12, y - 17, 216, 1);
+                    DrawIcon(g, pen, id, y);
+                    DrawText(g, muted, Metrics.DisplayNames[id], 36, y - 3, 1);
+                    DrawText(g, text, reading.Value, 228 - reading.Value.Length * 12, y - 7, 2);
+                    if (id < 3) {
+                        for (int i = 0; i < 20; ++i)
+                            g.FillRectangle(i * 5 + 2 < reading.Percent.GetValueOrDefault() ? first : track,
+                                            68 + 5 * i, y - 3, 4, 7);
                     }
                 }
             }
-            graphics.ResetTransform();
+            g.ResetTransform();
         }
 
         private static byte[] LoadFont()

@@ -2,11 +2,7 @@
 
 #include "board_config.h"
 
-#if BOARD_CLOCK_60MHZ
 #define BOARD_CORE_HZ 60000000u
-#else
-#define BOARD_CORE_HZ BOARD_HSI_HZ
-#endif
 
 extern const uint32_t g_pfnVectors[];
 
@@ -35,7 +31,6 @@ bool Clock_Init(void)
     }
     RCC_CFGR &= ~(RCC_CFGR_HPRE | RCC_CFGR_PPRE1 | RCC_CFGR_PPRE2);
 
-#if BOARD_CLOCK_60MHZ
     RCC_CR |= RCC_CR_HSEON;
     RCC_CR &= ~RCC_CR_PLLON;
     if (!wait_for_clock(&RCC_CR, RCC_CR_HSERDY | RCC_CR_PLLRDY, RCC_CR_HSERDY)) {
@@ -55,10 +50,6 @@ bool Clock_Init(void)
     if (!wait_for_clock(&RCC_CFGR, RCC_CFGR_SWS, RCC_CFGR_SWS_PLL)) {
         return false;
     }
-#else
-    FLASH_ACR &= ~FLASH_LATENCY;
-#endif
-
     SCB_VTOR = (uint32_t)(uintptr_t)g_pfnVectors;
     __asm__ volatile ("dsb\n\tisb" ::: "memory");
     return true;

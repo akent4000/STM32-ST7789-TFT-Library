@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="257" viewBox="0 0 1000 257">
+<path d="M110.00 38 L110.00 209" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M813.14 38 L813.14 209" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M934.00 38 L934.00 209" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="49.00" y="64.84" text-anchor="middle" font-family="Arial" font-size="26">CS</text>
+<path d="M99 73 H989" fill="none" stroke="black" stroke-width="2.7"/>
+<text x="49.00" y="114.84" text-anchor="middle" font-family="Arial" font-size="26">D/C</text>
+<path d="M99 89 H989" fill="none" stroke="black" stroke-width="2.7"/>
+<text x="48.00" y="172.84" text-anchor="middle" font-family="Arial" font-size="26">SPI</text>
+<rect x="110.00" y="142" width="703.14" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="461.57" y="172.84" text-anchor="middle" font-family="Arial" font-size="26">65 535 слов   ·   69,904 мс</text>
+<rect x="813.14" y="142" width="120.86" height="44" stroke="black" stroke-width="1.8" fill="#e7e7e7"/>
+<text x="873.57" y="172.16" text-anchor="middle" font-family="Arial" font-size="24">11 265</text>
+<text x="873.57" y="131.14" text-anchor="middle" font-family="Arial" font-size="21">12,016 мс</text>
+<text x="521.00" y="25.84" text-anchor="middle" font-family="Arial" font-size="26">Передача 76 800 слов RGB565</text>
+<path d="M99.00 209 L989.00 209" stroke="black" stroke-width="2"/>
+<text x="48.00" y="241.82" text-anchor="middle" font-family="Arial" font-size="23">t, мс</text>
+<path d="M110.00 203 L110.00 215" stroke="black" stroke-width="2"/>
+<text x="110.00" y="243.16" text-anchor="middle" font-family="Arial" font-size="24">0</text>
+<path d="M813.14 203 L813.14 215" stroke="black" stroke-width="2"/>
+<text x="813.14" y="243.16" text-anchor="middle" font-family="Arial" font-size="24">69,904</text>
+<path d="M934.00 203 L934.00 215" stroke="black" stroke-width="2"/>
+<text x="934.00" y="243.16" text-anchor="middle" font-family="Arial" font-size="24">81,920</text></svg>

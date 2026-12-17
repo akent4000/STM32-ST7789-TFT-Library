@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.IO.Ports;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -9,33 +8,7 @@ using System.Threading;
 
 namespace St7789Monitor
 {
-    internal interface IMonitorLink : IDisposable
-    {
-        bool ReadAck();
-        void Send(string packet);
-    }
-
-    internal sealed class SerialMonitorLink : IMonitorLink
-    {
-        private readonly SerialPort port;
-
-        internal SerialMonitorLink(string name)
-        {
-            port = new SerialPort(name, WireFormat.Baud, Parity.None, 8, StopBits.One) { WriteTimeout = 250 };
-            try {
-                port.Open();
-            } catch {
-                port.Dispose();
-                throw;
-            }
-        }
-
-        public bool ReadAck() { return port.ReadExisting().IndexOf(WireFormat.Ack) >= 0; }
-        public void Send(string packet) { port.Write(packet); }
-        public void Dispose() { port.Dispose(); }
-    }
-
-    internal sealed class SwdMonitorLink : IMonitorLink
+    internal sealed class SwdMonitorLink : IDisposable
     {
         private readonly Process server;
         private readonly TcpClient client;

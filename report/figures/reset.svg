@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="194" viewBox="0 0 1000 194">
+<path d="M170.58 48 L170.58 146" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M281.41 48 L281.41 146" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M920.00 48 L920.00 146" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="49.00" y="83.84" text-anchor="middle" font-family="Arial" font-size="26">RES</text>
+<path d="M99 58 H170.58 V92 H281.41 V58 H989" fill="none" stroke="black" stroke-width="2.7"/>
+<text x="226.00" y="129.82" text-anchor="middle" font-family="Arial" font-size="23">21,0 мс</text>
+<text x="600.71" y="38.84" text-anchor="middle" font-family="Arial" font-size="26">Ожидание после сброса  ·  121,000 мс</text>
+<text x="920.00" y="127.82" text-anchor="middle" font-family="Arial" font-size="23">SLPOUT</text>
+<path d="M99.00 147 L989.00 147" stroke="black" stroke-width="2"/>
+<text x="48.00" y="179.82" text-anchor="middle" font-family="Arial" font-size="23">t, мс</text>
+<path d="M112.00 141 L112.00 153" stroke="black" stroke-width="2"/>
+<text x="112.00" y="181.16" text-anchor="middle" font-family="Arial" font-size="24">0</text>
+<path d="M170.58 141 L170.58 153" stroke="black" stroke-width="2"/>
+<text x="170.58" y="181.16" text-anchor="middle" font-family="Arial" font-size="24">11,1</text>
+<path d="M281.41 141 L281.41 153" stroke="black" stroke-width="2"/>
+<text x="281.41" y="181.16" text-anchor="middle" font-family="Arial" font-size="24">32,1</text>
+<path d="M920.00 141 L920.00 153" stroke="black" stroke-width="2"/>
+<text x="920.00" y="181.16" text-anchor="middle" font-family="Arial" font-size="24">153,1</text></svg>

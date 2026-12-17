@@ -34,8 +34,6 @@
 #define RCC_IOPBEN      (1u << 3)
 #define RCC_SPI1EN      (1u << 12)
 #define RCC_SPI1RST     (1u << 12)
-#define RCC_USART1EN    (1u << 14)
-#define RCC_USART1RST   (1u << 14)
 
 #define FLASH_ACR       MMIO32(0x40022000u)
 #define FLASH_LATENCY   (7u << 0)
@@ -83,31 +81,11 @@
 #define DMA_CCR_PSIZE_16 (1u << 8)
 #define DMA_CCR_MSIZE_16 (1u << 10)
 
-#define USART1_SR       MMIO32(0x40013800u)
-#define USART1_DR       MMIO32(0x40013804u)
-#define USART1_BRR      MMIO32(0x40013808u)
-#define USART1_CR1      MMIO32(0x4001380cu)
-#define USART_SR_ERRORS 0x0fu
-#define USART_SR_RXNE   (1u << 5)
-#define USART_SR_TXE    (1u << 7)
-#define USART_CR1_RE    (1u << 2)
-#define USART_CR1_TE    (1u << 3)
-#define USART_CR1_RXNEIE (1u << 5)
-#define USART_CR1_UE    (1u << 13)
-#define NVIC_ISER(index) MMIO32(0xe000e100u + 4u * (index))
-
 #define SYST_CSR        MMIO32(0xe000e010u)
 #define SYST_RVR        MMIO32(0xe000e014u)
 #define SYST_CVR        MMIO32(0xe000e018u)
 #define SYST_ENABLE     (1u << 0)
 #define SYST_TICKINT    (1u << 1)
 #define SYST_CLKSOURCE  (1u << 2)
-
-#define DEMCR           MMIO32(0xe000edfcu)
-#define DEMCR_TRCENA    (1u << 24)
-#define DWT_CTRL        MMIO32(0xe0001000u)
-#define DWT_CYCCNT      MMIO32(0xe0001004u)
-#define DWT_NOCYCCNT    (1u << 25)
-#define DWT_CYCCNTENA   (1u << 0)
 
 #endif

@@ -1,0 +1,5 @@
+@echo off
+setlocal
+echo Flashing @TFT_APP@ via ST-LINK...
+"@programmer@" -c port=SWD -d "%~dp0@firmware@.elf" -v -rst
+exit /b %errorlevel%

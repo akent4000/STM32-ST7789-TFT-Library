@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
-using System.IO.Ports;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -20,20 +18,13 @@ namespace St7789Monitor
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var window = new MonitorWindow();
-            if (args.Contains("--connect")) window.Shown += delegate { window.TogglePort(); };
+            if (args.Contains("--connect")) window.Shown += delegate { window.ToggleConnection(); };
             Application.Run(window);
         }
     }
 
     internal sealed class MonitorWindow : Form
     {
-        private sealed class MetricOption
-        {
-            internal readonly int Id;
-            internal MetricOption(int id) { Id = id; }
-            public override string ToString() { return Metrics.SettingsNames[Id]; }
-        }
-
         private static readonly Color Paper = Color.FromArgb(245, 246, 243);
         private static readonly Color Surface = Color.FromArgb(253, 253, 251);
         private static readonly Color Ink = Color.FromArgb(34, 39, 37);
@@ -46,13 +37,8 @@ namespace St7789Monitor
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "ST7789-PC-Monitor", "settings.txt");
 
-        private readonly ComboBox ports = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, AccessibleName = "Подключение к STM32" };
-        private readonly Button refresh = new Button { Text = "Обновить" };
         private readonly Button connect = new Button { Text = "Подключить" };
         private readonly Button exit = new Button { Text = "Выйти" };
-        private readonly CheckedListBox list = new CheckedListBox { CheckOnClick = true, Dock = DockStyle.Fill, IntegralHeight = false, AccessibleName = "Показатели на дисплее" };
-        private readonly Button up = new Button { Text = "Выше" };
-        private readonly Button down = new Button { Text = "Ниже" };
         private readonly Button colorButton = new Button { Text = "Цвет акцента" };
         private readonly Panel swatch = new Panel { Size = new Size(20, 20), Margin = new Padding(0, 6, 16, 0), BorderStyle = BorderStyle.FixedSingle };
         private readonly NumericUpDown interval = new NumericUpDown { Minimum = 500, Maximum = 3000, Increment = 250, Width = 64, Margin = new Padding(0, 4, 4, 0), AccessibleName = "Интервал в миллисекундах" };
@@ -66,12 +52,9 @@ namespace St7789Monitor
         private readonly NotifyIcon trayIcon;
 
         private Reading[] readings;
-        private IMonitorLink link;
-        private string linkName;
+        private SwdMonitorLink link;
         private long lastAck;
-        private string rememberedPort = StLink;
         private Color accent = Color.FromArgb(103, 221, 194);
-        private bool moving;
         private bool opening;
         private bool exitRequested;
 
@@ -98,20 +81,11 @@ namespace St7789Monitor
 
             Controls.Add(BuildLayout());
             LoadSettings();
-            RefreshPorts();
+            UpdateConnectionControls();
             SetStatus("Предпросмотр без подключения к STM32");
-            UpdateOrderButtons();
 
-            refresh.Click += delegate { RefreshPorts(); };
-            connect.Click += delegate { TogglePort(); };
+            connect.Click += delegate { ToggleConnection(); };
             exit.Click += delegate { ExitApplication(); };
-            ports.SelectedIndexChanged += delegate { UpdateConnectionControls(); };
-            list.SelectedIndexChanged += delegate { UpdateOrderButtons(); };
-            list.ItemCheck += delegate {
-                if (!moving) BeginInvoke(new Action(UpdatePreview));
-            };
-            up.Click += delegate { MoveSelected(-1); };
-            down.Click += delegate { MoveSelected(1); };
             colorButton.Click += delegate { ChooseColor(); };
             interval.ValueChanged += delegate { timer.Interval = (int)interval.Value; };
             FormClosing += delegate(object sender, FormClosingEventArgs args) {
@@ -128,7 +102,7 @@ namespace St7789Monitor
                 }
                 trayIcon.Visible = false;
                 timer.Stop();
-                ClosePort();
+                Disconnect();
                 SaveSettings();
             };
 
@@ -161,17 +135,12 @@ namespace St7789Monitor
 
         private Control BuildLayout()
         {
-            StyleButton(refresh, 88);
             StyleButton(connect, 112);
-            StyleButton(up, 72);
-            StyleButton(down, 72);
             StyleButton(colorButton, 116);
             StyleButton(exit, 92);
             exit.Margin = new Padding(12, 0, 0, 0);
-            ports.Margin = new Padding(0, 4, 8, 0);
-            ports.BackColor = interval.BackColor = list.BackColor = Surface;
-            ports.ForeColor = interval.ForeColor = list.ForeColor = Ink;
-            list.BorderStyle = BorderStyle.FixedSingle;
+            interval.BackColor = Surface;
+            interval.ForeColor = Ink;
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24, 20, 24, 12), RowCount = 4, ColumnCount = 1 };
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
@@ -183,25 +152,26 @@ namespace St7789Monitor
             heading.Controls.Add(new Label {
                 Text = "Монитор ПК", AutoSize = true, Location = Point.Empty, Font = new Font("Segoe UI", 23f)
             });
-            heading.Controls.Add(new Label { Text = "Настройка экрана ST7789", AutoSize = true, Location = new Point(0, 44), ForeColor = Hint });
+            heading.Controls.Add(new Label { Text = "Передача данных на ST7789", AutoSize = true, Location = new Point(0, 44), ForeColor = Hint });
             root.Controls.Add(heading, 0, 0);
 
             var content = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 1, ColumnCount = 2, Margin = new Padding(0) };
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));
-            var settings = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 8, ColumnCount = 1, Margin = new Padding(0, 0, 24, 0) };
-            foreach (int height in new[] { 24, 48, 24, 136, 48, 24, 36 }) settings.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            var settings = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 7, ColumnCount = 1, Margin = new Padding(0, 0, 24, 0) };
+            foreach (int height in new[] { 24, 48, 24, 176, 24, 44 }) settings.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             settings.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            settings.Controls.Add(Section("Подключение"), 0, 0);
-            settings.Controls.Add(Flow(ports, refresh, connect), 0, 1);
+            settings.Controls.Add(Section("Подключение через " + StLink), 0, 0);
+            settings.Controls.Add(Flow(connect), 0, 1);
             settings.Controls.Add(Section("Показатели на дисплее"), 0, 2);
-            list.Margin = new Padding(0, 0, 0, 8);
-            settings.Controls.Add(list, 0, 3);
-            settings.Controls.Add(Flow(up, down), 0, 4);
-            settings.Controls.Add(Section("Вид и частота обновления"), 0, 5);
+            settings.Controls.Add(new Label {
+                Dock = DockStyle.Fill, ForeColor = Hint, Margin = new Padding(0, 6, 0, 0),
+                Text = "График загрузки процессора и памяти\nЗаполнение системного диска\nПриём и передача по сети\nМестное время компьютера"
+            }, 0, 3);
+            settings.Controls.Add(Section("Вид и частота обновления"), 0, 4);
             settings.Controls.Add(Flow(colorButton, swatch,
                 new Label { Text = "Интервал", AutoSize = true, Margin = new Padding(0, 7, 8, 0), ForeColor = Hint },
-                interval, new Label { Text = "мс", AutoSize = true, Margin = new Padding(0, 7, 0, 0), ForeColor = Hint }), 0, 6);
+                interval, new Label { Text = "мс", AutoSize = true, Margin = new Padding(0, 7, 0, 0), ForeColor = Hint }), 0, 5);
             content.Controls.Add(settings, 0, 0);
 
             var view = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1, Margin = new Padding(0) };
@@ -256,30 +226,6 @@ namespace St7789Monitor
             return row;
         }
 
-        private void UpdateOrderButtons()
-        {
-            int index = list.SelectedIndex;
-            up.Enabled = index > 0;
-            down.Enabled = index >= 0 && index < list.Items.Count - 1;
-        }
-
-        private void MoveSelected(int offset)
-        {
-            int index = list.SelectedIndex;
-            int target = index + offset;
-            if (index < 0 || target < 0 || target >= list.Items.Count) return;
-
-            moving = true;
-            var item = list.Items[index];
-            bool enabled = list.GetItemChecked(index);
-            list.Items.RemoveAt(index);
-            list.Items.Insert(target, item);
-            list.SetItemChecked(target, enabled);
-            list.SelectedIndex = target;
-            moving = false;
-            UpdatePreview();
-        }
-
         private void ChooseColor()
         {
             using (var dialog = new ColorDialog { Color = accent, FullOpen = true }) {
@@ -290,34 +236,15 @@ namespace St7789Monitor
             }
         }
 
-        private int[] DisplayOrder()
-        {
-            return list.CheckedItems.Cast<MetricOption>().Select(item => item.Id).ToArray();
-        }
-
         private void UpdatePreview()
         {
             swatch.BackColor = WireFormat.DisplayColor(WireFormat.Rgb565(accent));
-            preview.UpdateFrame(swatch.BackColor, DisplayOrder(), readings);
-        }
-
-        private void RefreshPorts()
-        {
-            string selected = ports.SelectedItem as string ?? rememberedPort;
-            string[] available = SerialPort.GetPortNames();
-            Array.Sort(available, StringComparer.OrdinalIgnoreCase);
-            ports.Items.Clear();
-            ports.Items.Add(StLink);
-            ports.Items.AddRange(available);
-            int serialIndex = Array.FindIndex(available, name => string.Equals(name, selected, StringComparison.OrdinalIgnoreCase));
-            ports.SelectedIndex = serialIndex + 1;
-            UpdateConnectionControls();
+            preview.UpdateFrame(swatch.BackColor, readings);
         }
 
         private void UpdateConnectionControls()
         {
-            ports.Enabled = refresh.Enabled = !opening && link == null;
-            connect.Enabled = !opening && ports.SelectedIndex >= 0;
+            connect.Enabled = !opening;
             connect.Text = link == null ? "Подключить" : "Отключить";
             bool primary = connect.Enabled && link == null;
             connect.BackColor = primary ? Ink : Surface;
@@ -327,28 +254,25 @@ namespace St7789Monitor
             connect.FlatAppearance.MouseDownBackColor = primary ? Color.FromArgb(46, 53, 49) : Rule;
         }
 
-        internal async void TogglePort()
+        internal async void ToggleConnection()
         {
             if (link != null) {
-                ClosePort();
+                Disconnect();
                 SetStatus("STM32 отключена. Предпросмотр обновляется");
                 return;
             }
-            var selected = ports.SelectedItem as string;
-            if (selected == null || opening) return;
+            if (opening) return;
 
             opening = true;
             UpdateConnectionControls();
-            SetStatus("Подключение через " + selected + "…");
+            SetStatus("Подключение через " + StLink + "…");
             try {
-                link = await Task.Run<IMonitorLink>(() => selected == StLink
-                    ? (IMonitorLink)SwdMonitorLink.Open() : new SerialMonitorLink(selected));
-                linkName = rememberedPort = selected;
+                link = await Task.Run(() => SwdMonitorLink.Open());
                 lastAck = -8001;
                 if (!exitRequested) SendReadings();
             } catch (Exception error) {
-                if (!IsPortError(error)) throw;
-                SetStatus("Не удалось подключиться через " + selected + ". " + error.Message);
+                if (!IsConnectionError(error)) throw;
+                SetStatus("Не удалось подключиться через " + StLink + ". " + error.Message);
             } finally {
                 opening = false;
                 UpdateConnectionControls();
@@ -356,20 +280,20 @@ namespace St7789Monitor
             }
         }
 
-        private void ClosePort()
+        private void Disconnect()
         {
             if (link == null) return;
             try {
                 link.Dispose();
             } catch (Exception error) {
-                if (!IsPortError(error)) throw;
+                if (!IsConnectionError(error)) throw;
             } finally {
                 link = null;
                 UpdateConnectionControls();
             }
         }
 
-        private static bool IsPortError(Exception error)
+        private static bool IsConnectionError(Exception error)
         {
             return error is IOException || error is UnauthorizedAccessException || error is InvalidOperationException ||
                    error is TimeoutException || error is ArgumentException || error is Win32Exception;
@@ -387,71 +311,48 @@ namespace St7789Monitor
             try {
                 long now = clock.ElapsedMilliseconds;
                 if (link.ReadAck()) lastAck = now;
-                link.Send(WireFormat.Encode(accent, DisplayOrder(), readings));
+                link.Send(WireFormat.Encode(accent, readings));
                 bool confirmed = now - lastAck < 8000;
-                SetStatus(linkName + (confirmed ? " · STM32 подтвердил обновление" : " · Ожидание ответа STM32"), confirmed);
+                SetStatus(StLink + (confirmed ? " · STM32 подтвердил обновление" : " · Ожидание ответа STM32"), confirmed);
             } catch (Exception error) {
-                if (!IsPortError(error)) throw;
-                ClosePort();
-                SetStatus("Связь через " + linkName + " прервана. " + error.Message);
+                if (!IsConnectionError(error)) throw;
+                Disconnect();
+                SetStatus("Связь через " + StLink + " прервана. " + error.Message);
             }
         }
 
         private void LoadSettings()
         {
-            int count = Metrics.DisplayNames.Length;
-            var order = Enumerable.Range(0, count).ToArray();
-            var shown = Enumerable.Repeat(true, count).ToArray();
             interval.Value = 1000;
             try {
                 string[] entries = File.ReadAllLines(SettingsFile);
-                if (entries.Length != 4) throw new FormatException();
-                rememberedPort = entries[0];
+                // Older settings included a connection name on the first line.
+                if (entries.Length == 4) entries = entries.Skip(1).ToArray();
+                if (entries.Length < 2) return;
                 int refreshMs;
-                if (int.TryParse(entries[1], out refreshMs) && refreshMs >= interval.Minimum && refreshMs <= interval.Maximum) {
+                if (int.TryParse(entries[0], out refreshMs) && refreshMs >= interval.Minimum && refreshMs <= interval.Maximum) {
                     interval.Value = refreshMs;
                 }
                 int rgb;
-                if (int.TryParse(entries[2], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out rgb) && rgb >= 0 && rgb <= 0xffffff) {
+                if (int.TryParse(entries[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out rgb) && rgb >= 0 && rgb <= 0xffffff) {
                     accent = Color.FromArgb(0xff, Color.FromArgb(rgb));
-                }
-                var rows = entries[3].Split(',');
-                var used = new HashSet<int>();
-                if (rows.Length == count) {
-                    for (int i = 0; i < count; ++i) {
-                        if (rows[i].Length != 2 || (rows[i][0] != '+' && rows[i][0] != '-')) throw new FormatException();
-                        int id = rows[i][1] - '0';
-                        if (id < 0 || id >= count || !used.Add(id)) throw new FormatException();
-                        order[i] = id;
-                        shown[i] = rows[i][0] == '+';
-                    }
                 }
             } catch (IOException) {
                 // The first run has no settings file.
             } catch (UnauthorizedAccessException) {
                 // The preview is still usable without persisted settings.
-            } catch (FormatException) {
-                order = Enumerable.Range(0, count).ToArray();
-                shown = Enumerable.Repeat(true, count).ToArray();
             }
-            for (int i = 0; i < count; ++i) list.Items.Add(new MetricOption(order[i]), shown[i]);
         }
 
         private void SaveSettings()
         {
-            var rows = new string[list.Items.Count];
-            for (int i = 0; i < rows.Length; ++i) {
-                rows[i] = (list.GetItemChecked(i) ? "+" : "-") + ((MetricOption)list.Items[i]).Id.ToString(CultureInfo.InvariantCulture);
-            }
             string directory = Path.GetDirectoryName(SettingsFile);
             string temporary = Path.Combine(directory, Path.GetRandomFileName());
             try {
                 Directory.CreateDirectory(directory);
                 File.WriteAllLines(temporary, new[] {
-                    ports.SelectedItem as string ?? rememberedPort,
                     interval.Value.ToString(CultureInfo.InvariantCulture),
                     (accent.ToArgb() & 0xffffff).ToString("X6", CultureInfo.InvariantCulture),
-                    string.Join(",", rows)
                 });
                 if (File.Exists(SettingsFile)) File.Replace(temporary, SettingsFile, null);
                 else File.Move(temporary, SettingsFile);

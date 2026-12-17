@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
-bool Demo_Run(void);
+bool Demo_ShowColors(void);
+bool Demo_ShowPage(bool text_page);
 
 #endif

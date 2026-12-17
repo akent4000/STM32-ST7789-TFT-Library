@@ -43,20 +43,3 @@ void Timebase_DelayMs(uint32_t duration_ms)
     while (Timebase_NowMs() - start < duration_ms) {
     }
 }
-
-bool Timebase_EnableCycleCounter(void)
-{
-    DEMCR |= DEMCR_TRCENA;
-    if ((DWT_CTRL & DWT_NOCYCCNT) != 0u) {
-        return false;
-    }
-    DWT_CYCCNT = 0u;
-    DWT_CTRL |= DWT_CYCCNTENA;
-    __asm__ volatile ("dsb\n\tisb" ::: "memory");
-    return DWT_CYCCNT != 0u;
-}
-
-uint32_t Timebase_ReadCycles(void)
-{
-    return DWT_CYCCNT;
-}

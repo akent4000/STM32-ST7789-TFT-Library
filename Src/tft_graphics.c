@@ -2,12 +2,6 @@
 
 #include "st7789.h"
 
-uint16_t TFT_RGB565(uint8_t r, uint8_t g, uint8_t b)
-{
-    return (uint16_t)((uint16_t)(r & 0xf8u) << 8 |
-                      (uint16_t)(g & 0xfcu) << 3 | b >> 3);
-}
-
 static bool fill_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t color)
 {
     const int32_t width = ST7789_GetWidth();

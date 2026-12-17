@@ -1,10 +1,13 @@
 /build/
 /CMakeUserPresets.json
-__pycache__/
-*.py[cod]
 
 /.gitnexus/
 /.codegraph/
 
-# Local files from the original STM32Cube workspace, including build backups.
-/STM32-ST7789-TFT-Library/
+__pycache__/
+*.pyc
+/video_*.mp4
+/report/*.zip
+/report/submission/
+/report/Timing.pdf
+/submission/

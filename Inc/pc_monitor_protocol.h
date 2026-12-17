@@ -13,14 +13,12 @@ enum {
 };
 
 typedef struct {
-    uint8_t metric;
     uint8_t bar;
     char value[MONITOR_VALUE_WIDTH];
 } MonitorRow;
 
 typedef struct {
     uint16_t accent;
-    uint8_t count;
     MonitorRow rows[MONITOR_METRIC_COUNT];
 } MonitorFrame;
 

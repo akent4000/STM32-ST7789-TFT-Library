@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="271" viewBox="0 0 1000 271">
+<text x="260.07" y="28.84" text-anchor="middle" font-family="Arial" font-size="26">CASET</text>
+<path d="M134.00 39 L134.00 222" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M386.14 39 L386.14 222" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="149.13" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="#e7e7e7"/>
+<text x="164.26" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">2A</text>
+<rect x="237.86" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="252.99" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<rect x="270.18" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="285.31" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<rect x="302.43" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="317.56" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<rect x="334.69" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="349.82" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<text x="558.66" y="28.84" text-anchor="middle" font-family="Arial" font-size="26">RASET</text>
+<path d="M432.56 39 L432.56 222" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M684.75 39 L684.75 222" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="447.69" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="#e7e7e7"/>
+<text x="462.82" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">2B</text>
+<rect x="536.47" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="551.60" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<rect x="568.73" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="583.86" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<rect x="600.99" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="616.12" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<rect x="633.31" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="648.44" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<text x="844.62" y="28.84" text-anchor="middle" font-family="Arial" font-size="26">RAMWR</text>
+<path d="M744.25 39 L744.25 222" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M945.00 39 L945.00 222" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="759.38" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="#e7e7e7"/>
+<text x="774.51" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">2C</text>
+<rect x="856.21" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="871.34" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">F8</text>
+<rect x="888.47" y="165" width="30.26" height="44" stroke="black" stroke-width="1.8" fill="white"/>
+<text x="903.60" y="194.14" text-anchor="middle" font-family="Arial" font-size="21">00</text>
+<text x="49.00" y="74.84" text-anchor="middle" font-family="Arial" font-size="26">CS</text>
+<path d="M99 49 H134.00 V83 H386.14 V49 H432.56 V83 H684.75 V49 H744.25 V83 H945.00 V49 H989" fill="none" stroke="black" stroke-width="2.7"/>
+<text x="49.00" y="134.84" text-anchor="middle" font-family="Arial" font-size="26">D/C</text>
+<path d="M99 109 H121.90 V143 H210.62 V109 H420.45 V143 H509.24 V109 H732.14 V143 H819.90 V109 H989" fill="none" stroke="black" stroke-width="2.7"/>
+<text x="49.00" y="195.84" text-anchor="middle" font-family="Arial" font-size="26">MOSI</text>
+<path d="M99.00 224 L989.00 224" stroke="black" stroke-width="2"/>
+<text x="48.00" y="256.82" text-anchor="middle" font-family="Arial" font-size="23">t, мкс</text>
+<path d="M134.00 218 L134.00 230" stroke="black" stroke-width="2"/>
+<text x="134.00" y="258.16" text-anchor="middle" font-family="Arial" font-size="24">0</text>
+<path d="M432.56 218 L432.56 230" stroke="black" stroke-width="2"/>
+<text x="432.56" y="258.16" text-anchor="middle" font-family="Arial" font-size="24">4,933</text>
+<path d="M744.25 218 L744.25 230" stroke="black" stroke-width="2"/>
+<text x="744.25" y="258.16" text-anchor="middle" font-family="Arial" font-size="24">10,083</text>
+<path d="M945.00 218 L945.00 230" stroke="black" stroke-width="2"/>
+<text x="945.00" y="258.16" text-anchor="middle" font-family="Arial" font-size="24">13,400</text></svg>

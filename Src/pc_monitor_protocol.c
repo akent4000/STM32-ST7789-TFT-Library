@@ -49,29 +49,24 @@ static int read_bar(const char *text)
 static bool decode(const MonitorParser *parser, MonitorFrame *frame)
 {
     const char *body = parser->body;
-    if (parser->used < HEADER_WIDTH + CHECKSUM_WIDTH || body[0] != '1') {
+    if (parser->used != MONITOR_BODY_MAX || body[0] != '1') {
         return false;
     }
     const unsigned payload = parser->used - CHECKSUM_WIDTH;
-    const unsigned row_bytes = payload - HEADER_WIDTH;
     const int32_t accent = read_hex4(body + 1);
-    if (row_bytes % ROW_WIDTH != 0u || accent < 0 ||
+    if (accent < 0 ||
         read_hex4(body + payload) != crc16(body, payload)) {
         return false;
     }
 
     frame->accent = (uint16_t)accent;
-    frame->count = (uint8_t)(row_bytes / ROW_WIDTH);
-    unsigned seen = 0;
-    for (unsigned i = 0; i < frame->count; ++i) {
+    for (unsigned i = 0; i < MONITOR_METRIC_COUNT; ++i) {
         const char *row = body + HEADER_WIDTH + i * ROW_WIDTH;
         const unsigned metric = (unsigned)(row[0] - '0');
         const int bar = read_bar(row + 1);
-        if (metric >= MONITOR_METRIC_COUNT || (seen & (1u << metric)) != 0u || bar < 0) {
+        if (metric != i || bar < 0 || (i >= 3 && bar != MONITOR_NO_BAR)) {
             return false;
         }
-        seen |= 1u << metric;
-        frame->rows[i].metric = (uint8_t)metric;
         frame->rows[i].bar = (uint8_t)bar;
         for (unsigned col = 0; col < MONITOR_VALUE_WIDTH; ++col) {
             frame->rows[i].value[col] = row[4u + col];
