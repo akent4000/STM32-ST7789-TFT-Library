@@ -322,8 +322,8 @@ OpenOCD передаёт пакет через RTT по SWD @openocd-rtt. `Monit
 
 #tab([Модели Wokwi и видеозаписи работы модуля], (26mm, 40mm, 56mm, 1fr),
   [*Прошивка*], table.cell(colspan: 2, align: center)[*Wokwi*], [*Работа на плате*],
-  [Demo], link("https://wokwi.com/projects/483682405082324993")[Симуляция без#linebreak()анализатора], link("https://wokwi.com/projects/483687307309095937")[Симуляция с#linebreak()подключённым#linebreak()анализатором], link("https://github.com/akent4000/STM32-ST7789-TFT-Library/blob/main/docs/video/demo.mp4")[Смотреть видео],
-  [Monitor], link("https://wokwi.com/projects/483683794722582529")[Симуляция без#linebreak()анализатора], link("https://wokwi.com/projects/483687307575435265")[Симуляция с#linebreak()подключённым#linebreak()анализатором], link("https://github.com/akent4000/STM32-ST7789-TFT-Library/blob/main/docs/video/monitor.mp4")[Смотреть видео],
+  [Demo], link("https://wokwi.com/projects/483682405082324993")[Симуляция без#linebreak()анализатора], link("https://wokwi.com/projects/483687307309095937")[Симуляция с#linebreak()подключённым#linebreak()анализатором], link("https://github.com/akent4000/STM32-ST7789-TFT-Library/blob/main/docs/video/demo.mp4")[Видео],
+  [Monitor], link("https://wokwi.com/projects/483683794722582529")[Симуляция без#linebreak()анализатора], link("https://wokwi.com/projects/483687307575435265")[Симуляция с#linebreak()подключённым#linebreak()анализатором], link("https://github.com/akent4000/STM32-ST7789-TFT-Library/blob/main/docs/video/monitor.mp4")[Видео],
 ) <tab-project>
 
 = ЗАКЛЮЧЕНИЕ
