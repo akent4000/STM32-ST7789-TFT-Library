@@ -11,8 +11,7 @@
 #titulnik(theme: topic, subject: course, performers: student, group: group, manager: teacher, year: 2026)
 
 #set text(size:13pt, lang:"ru", hyphenate:true)
-#let body-spacing = .64em
-#set par(justify:true, first-line-indent:(amount:12.5mm,all:true), leading: body-spacing,spacing:body-spacing)
+#set par(justify:true, first-line-indent:(amount:12.5mm,all:true), leading: .64em,spacing:.64em)
 #show link: it => {
   if type(it.dest) == str and it.dest.starts-with(regex("^https?://")) {
     underline(it)
@@ -346,8 +345,10 @@ OpenOCD передаёт пакет через RTT по SWD @openocd-rtt. `Monit
 = СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
 #{
   show figure.where(kind: "bib"): it => {
-    set par(first-line-indent: 0pt, justify: false, leading: body-spacing, spacing: body-spacing)
-    block(width: 100%, above: 0pt, below: body-spacing, it.body)
+    // Match vendor/modern-g7-32/src/style.typ for these custom bibliography rows.
+    let spacing = 1.5em
+    set par(first-line-indent: 0pt, justify: false, leading: spacing - 0.75em, spacing: spacing)
+    block(width: 100%, above: 0pt, below: spacing, it.body)
   }
   let bib-entries = (
     ("stm32f103c8", "STMicroelectronics", "STM32F103C8. Mainstream Performance line, Arm Cortex-M3 MCU with 64 Kbytes of Flash memory, 72 MHz CPU", "https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html"),
