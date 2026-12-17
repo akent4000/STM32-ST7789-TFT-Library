@@ -11,7 +11,15 @@
 #titulnik(theme: topic, subject: course, performers: student, group: group, manager: teacher, year: 2026)
 
 #set text(size:13pt, lang:"ru", hyphenate:true)
-#set par(justify:true, first-line-indent:(amount:12.5mm,all:true), leading: .64em,spacing:.64em)
+#let body-spacing = .64em
+#set par(justify:true, first-line-indent:(amount:12.5mm,all:true), leading: body-spacing,spacing:body-spacing)
+#show link: it => {
+  if type(it.dest) == str and it.dest.starts-with(regex("^https?://")) {
+    underline(it)
+  } else {
+    it
+  }
+}
 #set heading(numbering:none)
 
 #show heading: it => {
@@ -337,8 +345,10 @@ OpenOCD передаёт пакет через RTT по SWD @openocd-rtt. `Monit
 #pg
 = СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
 #{
-  set par(first-line-indent: 0pt, justify: false, leading: .5em, spacing: .5em)
-  show figure.where(kind: "bib"): it => block(width: 100%, above: 0pt, below: 6pt, it.body)
+  show figure.where(kind: "bib"): it => {
+    set par(first-line-indent: 0pt, justify: false, leading: body-spacing, spacing: body-spacing)
+    block(width: 100%, above: 0pt, below: body-spacing, it.body)
+  }
   let bib-entries = (
     ("stm32f103c8", "STMicroelectronics", "STM32F103C8. Mainstream Performance line, Arm Cortex-M3 MCU with 64 Kbytes of Flash memory, 72 MHz CPU", "https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html"),
     ("st7789v", "Sitronix Technology Corp.", "ST7789V. 240RGB × 320 dot 262K Color with Frame Memory Single-Chip TFT Controller/Driver. Version 1.0. Разделы «Serial Interface Timing Characteristics», «Command Description»", "https://dl.espressif.com/dl/schematics/ST7789V_SPEC_V1.0.pdf"),
